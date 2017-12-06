@@ -2,9 +2,8 @@
     "name": "brabo/cli",
     "description": "CLI helper",
     "type": "library",
-    "minimum-stability": "dev",
     "require": {
-        "php": "^7.0"
+        "php": ">=7"
     },
     "autoload": {
         "classmap": ["src/"]

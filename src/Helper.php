@@ -68,4 +68,20 @@ class Helper
 
         return $res;
     }
+
+    /**
+     * Tests, whether all required params are set
+     * @param array $params Associative params array
+     * @param array $required Non-associative arrat of mandatory params
+     * @return boolean
+     */
+    public static function check_required(array $params, array $required)
+    {
+        foreach ($required as $param) {
+            if (empty($params[$param])) {
+                return false;
+            }
+        }
+        return true;
+    }
 }
