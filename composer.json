@@ -9,7 +9,7 @@
     "autoload": {
         "classmap": ["src/"]
     },
-    "bin": ["src/bin/db_script_exec'],
+    "bin": ["src/bin/db_script_exec"],
     "authors": [
         {
             "name": "Daniel Brabec",
