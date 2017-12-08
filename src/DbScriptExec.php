@@ -1,7 +1,7 @@
 <?php
 namespace Brabo\Cli;
 
-require '../../../autoload.php';
+require __DIR__ . '/../../../autoload.php';
 
 class DbScriptExec
 {
@@ -54,8 +54,11 @@ class DbScriptExec
         return $s;
     }
 
-    private static function execute($command)
+    private static function execute($command, $verbose)
     {
+        if ($verbose) {
+            echo $command . "\n";
+        }
         $command .= ' 2>&1';
         passthru($command, $res);
         return $res == 0;
@@ -64,19 +67,23 @@ class DbScriptExec
 
     public static function run()
     {
+        global $argv;
+
         $params = Helper::parse_params();
         $required = ['config-files', 'script'];
 
         if (!Helper::check_required($params, $required)) {
-            echo "Usage: {$argv[0]} --config-files=<coma_separated> --script=<path>\n";
+            echo "Usage: {$argv[0]} --config-files=<coma_separated> --script=<path> [--cwd=<cwd>] [--verbose] [script_params]\n";
             exit(1);
         }
 
         $configs = explode(',', $params['config-files']);
         $script = $params['script'];
+        $verbose = $params['verbose'] ?? false;
 
         unset($params['config-files']);
         unset($params['script']);
+        unset($params['verbose']);
 
         foreach ($configs as $config) {
             if (!file_exists($config)) {
@@ -88,7 +95,16 @@ class DbScriptExec
             $params = array_merge($params, self::parseConfig($neon->decode(file_get_contents($config))));
         }
 
-        if (!self::buildFullCommand($script, $params)) {
+        if (isset($params['cwd'])) {
+            if (!file_exists($params['cwd'])) {
+                echo "Directory not exists {$params['cwd']}\n";
+                exit(1);
+            }
+            chdir($params['cwd']);
+            unset($params['cwd']);
+        }
+
+        if (!self::execute(self::buildFullCommand($script, $params), $verbose)) {
             echo "failed\n";
         }
     }
