@@ -1,0 +1,97 @@
+<?php
+namespace Brabo\Cli;
+
+require '../../../autoload.php';
+
+class DbScriptExec
+{
+
+    private static $dsnMapping = [
+        'host' => 'server',
+        'dbname' => 'database',
+    ];
+
+    private static function parseConfigDsn(array $data) {
+        $res = [];
+        $res['user'] = $data['user'] ?? null;
+        $res['password'] = $data['password'] ?? null;
+
+        $dsn = substr($data['dsn'], strpos($data['dsn'], ':') + 1);
+        foreach (explode(';', $dsn) as $param) {
+            list($name, $value) = explode('=', $param, 2);
+
+            if (isset(self::$dsnMapping[$name])) {
+                $res[self::$dsnMapping[$name]] = $value;
+            } else {
+                $res[$name] = $value;
+            }
+        }
+
+        return $res;
+    }
+
+    private static function parseConfig(array $data) {
+        if (empty($data['database'])) {
+            return [];
+        }
+
+        if (isset($data['database']['default']['dsn'])) {
+            return self::parseConfigDsn($data['database']['default']);
+        }
+
+        if (isset($data['database']['dsn'])) {
+            return self::parseConfigDsn($data['database']);
+        }
+
+        return [];
+    }
+
+    private static function buildFullCommand($script, $params) {
+        $s = $script;
+        foreach ($params as $k => $v) {
+            $s .= " --{$k}={$v}";
+        }
+        return $s;
+    }
+
+    private static function execute($command)
+    {
+        $command .= ' 2>&1';
+        passthru($command, $res);
+        return $res == 0;
+    }
+
+
+    public static function run()
+    {
+        $params = Helper::parse_params();
+        $required = ['config-files', 'script'];
+
+        if (!Helper::check_required($params, $required)) {
+            echo "Usage: {$argv[0]} --config-files=<coma_separated> --script=<path>\n";
+            exit(1);
+        }
+
+        $configs = explode(',', $params['config-files']);
+        $script = $params['script'];
+
+        unset($params['config-files']);
+        unset($params['script']);
+
+        foreach ($configs as $config) {
+            if (!file_exists($config)) {
+                echo "Config not exists '{$config}'\n";
+                exit(2);
+            }
+
+            $neon = new \Nette\Neon\Neon();
+            $params = array_merge($params, self::parseConfig($neon->decode(file_get_contents($config))));
+        }
+
+        if (!self::buildFullCommand($script, $params)) {
+            echo "failed\n";
+        }
+    }
+}
+
+DbScriptExec::run();
