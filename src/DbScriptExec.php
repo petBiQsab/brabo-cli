@@ -73,17 +73,17 @@ class DbScriptExec
         $required = ['config-files', 'script'];
 
         if (!Helper::check_required($params, $required)) {
-            echo "Usage: {$argv[0]} --config-files=<coma_separated> --script=<path> [--cwd=<cwd>] [--verbose] [script_params]\n";
+            echo "Usage: {$argv[0]} --config-files=<coma_separated> --script=<path> [--cwd=<cwd>] [--exec-verbose] [script_params]\n";
             exit(1);
         }
 
         $configs = explode(',', $params['config-files']);
         $script = $params['script'];
-        $verbose = $params['verbose'] ?? false;
+        $verbose = $params['exec-verbose'] ?? false;
 
         unset($params['config-files']);
         unset($params['script']);
-        unset($params['verbose']);
+        unset($params['exec-verbose']);
 
         foreach ($configs as $config) {
             if (!file_exists($config)) {
