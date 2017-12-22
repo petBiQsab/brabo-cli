@@ -61,6 +61,10 @@ class DbScriptExec
             $res = array_merge($res, ['hst_database' => $dsn['database']]);
         }
 
+        if (isset($data['instance'])) {
+            $res = array_merge($res, ['instance' => $data['instance']]);
+        }
+
         return $res;
     }
 
