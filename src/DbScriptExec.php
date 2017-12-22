@@ -11,12 +11,10 @@ class DbScriptExec
         'dbname' => 'database',
     ];
 
-    private static function parseConfigDsn(array $data) {
+    private static function parseDsnString($dsn)
+    {
+        $dsn = substr($dsn, strpos($dsn, ':') + 1);
         $res = [];
-        $res['user'] = $data['user'] ?? null;
-        $res['password'] = $data['password'] ?? null;
-
-        $dsn = substr($data['dsn'], strpos($data['dsn'], ':') + 1);
         foreach (explode(';', $dsn) as $param) {
             list($name, $value) = explode('=', $param, 2);
 
@@ -26,27 +24,48 @@ class DbScriptExec
                 $res[$name] = $value;
             }
         }
+        return $res;
+    }
+
+    private static function parseConfigDsn(array $data)
+    {
+        $res = [];
+        $res['user'] = $data['user'] ?? null;
+        $res['password'] = $data['password'] ?? null;
+        $res = array_merge($res, self::parseDsnString($data['dsn']));
 
         return $res;
     }
 
-    private static function parseConfig(array $data) {
+    private static function parseConfig(array $data)
+    {
         if (empty($data['database'])) {
             return [];
         }
 
         if (isset($data['database']['default']['dsn'])) {
-            return self::parseConfigDsn($data['database']['default']);
+            $res = self::parseConfigDsn($data['database']['default']);
+        } elseif (isset($data['database']['dsn'])) {
+            $res = self::parseConfigDsn($data['database']);
+        } else {
+            return [];
         }
 
-        if (isset($data['database']['dsn'])) {
-            return self::parseConfigDsn($data['database']);
+        if (isset($data['database']['hist']['dsn'])) {
+            $dsn = self::parseDsnString($data['database']['hist']['dsn']);
+
+            if ($dsn['server'] != $res['server']) {
+                throw new \Exception("Hist database have to be on the same server asi primary database");
+            }
+
+            $res = array_merge($res, ['hst_database' => $dsn['database']]);
         }
 
-        return [];
+        return $res;
     }
 
-    private static function buildFullCommand($script, $params) {
+    private static function buildFullCommand($script, $params)
+    {
         $s = $script;
         foreach ($params as $k => $v) {
             $s .= " --{$k}={$v}";
@@ -63,7 +82,6 @@ class DbScriptExec
         passthru($command, $res);
         return $res == 0;
     }
-
 
     public static function run()
     {
