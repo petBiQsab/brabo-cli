@@ -31,6 +31,9 @@ class DbScriptExec
     {
         $res = [];
         $res['user'] = $data['user'] ?? null;
+        if (empty($res['user'])) {
+            $res['user'] = $data['username'] ?? null;
+        }
         $res['password'] = $data['password'] ?? null;
         $res = array_merge($res, self::parseDsnString($data['dsn']));
 
@@ -49,12 +52,24 @@ class DbScriptExec
             $res = array_merge($res, self::parseConfigDsn($data['database']['default']));
         } elseif (isset($data['database']['dsn'])) {
             $res = array_merge($res, self::parseConfigDsn($data['database']));
+        } elseif (isset($data['parameters']['database']['default']['dsn'])) {
+            $res = array_merge($res, self::parseConfigDsn($data['parameters']['database']['default']));
+        } elseif (isset($data['parameters']['database']['dsn'])) {
+            $res = array_merge($res, self::parseConfigDsn($data['parameters']['database']));
         } else {
             return $res;
         }
 
+        $histDsn = null;
+
         if (isset($data['database']['hist']['dsn'])) {
-            $dsn = self::parseDsnString($data['database']['hist']['dsn']);
+            $histDsn = $data['database']['hist']['dsn'];
+        } elseif (isset($data['parameters']['database']['hist']['dsn'])) {
+            $histDsn = $data['parameters']['database']['hist']['dsn'];
+        }
+
+        if ($histDsn) {
+            $dsn = self::parseDsnString($histDsn);
 
             if ($dsn['server'] != $res['server']) {
                 throw new \Exception("Hist database have to be on the same server asi primary database");
