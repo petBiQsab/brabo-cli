@@ -48,14 +48,14 @@ class DbScriptExec
             $res = array_merge($res, ['instance' => $data['parameters']['instance']]);
         }
 
-        if (isset($data['database']['default']['dsn'])) {
-            $res = array_merge($res, self::parseConfigDsn($data['database']['default']));
-        } elseif (isset($data['database']['dsn'])) {
-            $res = array_merge($res, self::parseConfigDsn($data['database']));
-        } elseif (isset($data['parameters']['database']['default']['dsn'])) {
+        if (isset($data['parameters']['database']['default']['dsn'])) {
             $res = array_merge($res, self::parseConfigDsn($data['parameters']['database']['default']));
         } elseif (isset($data['parameters']['database']['dsn'])) {
             $res = array_merge($res, self::parseConfigDsn($data['parameters']['database']));
+        } elseif (isset($data['database']['default']['dsn'])) {
+            $res = array_merge($res, self::parseConfigDsn($data['database']['default']));
+        } elseif (isset($data['database']['dsn'])) {
+            $res = array_merge($res, self::parseConfigDsn($data['database']));
         } else {
             return $res;
         }
