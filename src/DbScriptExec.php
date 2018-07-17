@@ -37,6 +37,13 @@ class DbScriptExec
         $res['password'] = $data['password'] ?? null;
         $res = array_merge($res, self::parseDsnString($data['dsn']));
 
+        unset($data['user']);
+        unset($data['username']);
+        unset($data['password']);
+        unset($data['dsn']);
+
+        $res = array_merge($res, $data);
+
         return $res;
     }
 
