@@ -3,8 +3,8 @@
     "description": "CLI helper",
     "type": "library",
     "require": {
-        "php": ">=7",
-        "nette/neon": "^2.4"
+        "php": ">=7.3",
+        "nette/neon": ">=2.4 <4"
     },
   	"minimum-stability": "dev",
     "autoload": {
