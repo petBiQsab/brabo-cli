@@ -92,6 +92,9 @@ class DbScriptExec
     {
         $s = $script;
         foreach ($params as $k => $v) {
+            if (is_array($v)) {
+                continue;
+            }
             $s .= " --{$k}={$v}";
         }
         return $s;
