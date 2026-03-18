@@ -106,7 +106,7 @@ class DbScriptExec
             echo $command . "\n";
         }
         $command .= ' 2>&1';
-        passthru($command, $res);
+        passthru("bash -c " . escapeshellarg($command), $res);
         return $res == 0;
     }
 
